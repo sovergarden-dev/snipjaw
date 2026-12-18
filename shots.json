@@ -1,5 +1,5 @@
 [
-  { "name": "1-start.jpg", "query": "?shot=start&seed=1" },
-  { "name": "2-play.jpg", "query": "?shot=play&seed=1" },
-  { "name": "3-end.jpg", "query": "?shot=end&seed=1" }
+  {"name":"01-snip.jpg","seed":2,"inputs":[],"wait":"[data-phase=title]"},
+  {"name":"02-crown.jpg","seed":2,"inputs":["primary",[1,0,1]],"wait":"[data-turn='2']"},
+  {"name":"03-riposte.jpg","seed":2,"inputs":["primary",[1,0,1],[0,0,0],[0,0,0],[0,0,0],[0,0,0]],"wait":"[data-phase=win]"}
 ]
