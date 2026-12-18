@@ -30,9 +30,9 @@ export function cardHalf(part,upper,score,effect,selected,large) {
     if(upper) {
       g.translate(centerX,h-3);
       const k=part.animal==='Hare'?1.08:1.22;
-      g.scale(k,k);drawHead(g,part.animal);
+      g.scale(k*(large?.94:.80),k);drawHead(g,part.animal);
     } else {
-      g.translate(centerX,0);g.scale(1.22,1.22);drawBody(g,part.animal,part.suit);
+      g.translate(centerX,0);g.scale(large?1.18:.98,1.22);drawBody(g,part.animal,part.suit);
     }
     g.restore();
     const ink='#322a27';
@@ -40,28 +40,29 @@ export function cardHalf(part,upper,score,effect,selected,large) {
     label(g,String(score),14,upper?92:95,66,ink);
     drawSuit(g,part.suit,33,upper?123:119,32);
     if(upper) {
-      label(g,part.animal.toUpperCase(),w-14,23,17,ink,'right','Georgia');
-      if(score!==part.value) label(g,part.value+' + 2',65,103,19,dyes[0],'center','Arial');
+      label(g,part.animal.toUpperCase(),w-12,20,15,ink,'right','Georgia');
+      if(score!==part.value) label(g,part.value+' + 2',16,160,19,ink,'left','Arial');
     } else {
       const tag=effect || part.animal.toUpperCase();
       g.fillStyle=effect?dyes[{BITE:0,SHELL:1,QUICK:2}[effect]]:'#5d4a3e';
       g.beginPath();g.roundRect(76,103,144,32,5);g.fill();
       label(g,tag,148,127,24,'#fff6db','center','Georgia');
+      if(score!==part.value) label(g,part.value+'+2',42,94,15,ink,'left','Arial');
     }
     if(selected) {g.strokeStyle='#f79d4a';g.lineWidth=8;g.strokeRect(4,4,w-8,h-8);g.strokeStyle='#482f28';g.lineWidth=2;g.strokeRect(9,9,w-18,h-18);}
     g.strokeStyle='#655041';g.lineWidth=2;g.setLineDash([6,5]);
     g.beginPath();g.moveTo(8,upper?h-3:4);g.lineTo(w-8,upper?h-3:4);g.stroke();
   });
 }
-export function backPrint() {
+export function backPrint(stage) {
   return surface(90,114,g=>{
     g.fillStyle='#dec9a0';g.fillRect(0,0,90,114);
-    g.fillStyle='#833e43';g.fillRect(4,4,82,106);
+    g.fillStyle=['#833e43','#306865','#795538'][stage];g.fillRect(4,4,82,106);
     g.strokeStyle='#c78268';g.lineWidth=1;
     for(let i=-110;i<160;i+=12){g.beginPath();g.moveTo(i,6);g.lineTo(i+75,108);g.moveTo(i,108);g.lineTo(i+75,6);g.stroke();}
     g.fillStyle='#342d35';g.strokeStyle='#e0bf85';g.lineWidth=2;
     g.beginPath();g.moveTo(45,14);g.lineTo(71,56);g.lineTo(45,99);g.lineTo(19,56);g.closePath();g.fill();g.stroke();
-    g.translate(45,61);g.scale(.28,.28);drawHead(g,'Wolf');
+    g.translate(45,65);g.scale(.30,.30);drawHead(g,['Wolf','Pangolin','Moth'][stage]);
   });
 }
 export function feltPrint(stage) {

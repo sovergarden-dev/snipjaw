@@ -10,10 +10,10 @@
   <canvas id="felt" aria-label="The midnight puppet theatre"></canvas>
   <div id="hud">
     <header><small>MIDNIGHT MENAGERIE</small><h1>SNIPJAW</h1></header>
-    <button id="primary">START DUEL</button><button id="rulesButton">RULES</button>
+    <button id="primary">START DUEL</button><button id="rulesButton">RULES</button><small id="turn"></small>
     <div id="opponent"><small id="bout"></small><strong id="boss"></strong><b id="bossHP"></b></div>
-    <div class="wing left"><small>YOUR PUPPET</small><strong id="hp"></strong><div class="delta"><small>TAKE</small><b id="take"></b></div></div>
-    <div class="wing right"><small>INTENT</small><strong id="intent"></strong><div class="delta"><small>DEAL</small><b id="deal"></b></div></div>
+    <div class="wing left"><small>YOU</small><strong id="hp"></strong><div class="delta"><small>TAKE</small><b id="take"></b></div></div>
+    <div class="wing right"><small>INTENT</small><strong id="intent"></strong><em id="replyHint"></em><div class="delta"><small>DEAL</small><b id="deal"></b></div></div>
     <div id="cutBlock"><button id="cut"><small>SWAP HEADS</small><b></b><span></span></button><div id="odds">Next attack 4 or 9 · Even odds</div></div>
     <div id="leftFoot"></div><div id="rightFoot"></div>
     <div id="handLabel"><b>YOUR HAND</b><span id="stitch"></span></div>
@@ -29,7 +29,7 @@
       <p class="keys"><kbd>1–4</kbd> whole card · <kbd>H</kbd> or <kbd>B</kbd> then number for a half · <kbd>S</kbd> CUT · <kbd>Esc</kbd> cancel · <kbd>Tab</kbd> focus · <kbd>Enter</kbd> activate</p>
       <footer><button id="closeRules">BACK TO TABLE</button><button id="title">TITLE</button><button id="fresh">NEW RUN</button></footer>
     </dialog>
-    <dialog id="reward"><small>DUEL SPOILS</small><h2>Claim a new beast?</h2><p id="offer"></p><footer><button id="accept">TAKE</button><button id="skip">SKIP</button></footer></dialog>
+    <dialog id="reward"><small>DUEL SPOILS</small><h2>Claim a new beast?</h2><div id="offer"></div><footer><button id="accept">TAKE</button><button id="skip">SKIP</button></footer></dialog>
   </div>
 </main>
 <script type="module" src="./main.js"></script>

@@ -22,6 +22,14 @@ Matching red crosses grant BITE (+2 attack). Teal buttons grant SHELL (+2 defens
 
 In PowerShell run `$env:MAKEFUN_OUTPUT_DIR='out'` followed by `node main.ts`. The official kit library builds the dossier from the static game and the three JPEGs.
 
+## Verify and replay
+
+Run `node tools/verify.mjs` for the independent opening matrix, both two-turn branches and the duel rules. Run `node tools/routes.mjs` to search complete duels through the same engine with a deterministic move-selection policy.
+
+The capture tool needs desktop Chrome and the Python package playwright (tested with 1.57.0), installed outside the game. Run `python tools/replay.py --capture screenshots` to play the three records from fresh browser contexts. Omit `--capture screenshots` for verification. Add `--mouse --game out/game` to verify pointer input on the exported game. With the server running, `python tools/controls.py http://127.0.0.1:8080` checks the alternate opening, rapid confirmation and resize.
+
+Each shots.json record starts at the title using its seed. Strings activate named buttons. Each triple selects a zero-based head slot, body slot and CUT setting, then activates CLASH. The player waits for the next turn or result after each CLASH and for the listed stable screen before capture. The cover shows a trial CUT. The other records play through the tournament using ordinary controls.
+
 ## License
 
 MIT. The make.fun kit supplied the root license, static development server and dossier library. Three.js 0.160.1 is vendored from the npm release under its accompanying MIT license. All puppet illustrations are drawn by game code.

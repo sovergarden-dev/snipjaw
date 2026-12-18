@@ -13,7 +13,7 @@ export function createTable(canvas) {
   scene.add(new T.HemisphereLight('#fff5d6','#61463b',2.3));
   const key=new T.DirectionalLight('#ffdeb4',2.7);key.position.set(-300,420,520);scene.add(key);
   const board=new T.Group(), pieces=new T.Group();table.add(board,pieces);
-  let stage=-1, time=0, actionAt=-10, dealingAt=0, moving=[], scissors, blades=[], frame;
+  let stage=-1, time=0, actionAt=-10, dealingAt=0, swapAt=-10, moving=[], held=[], scissors, blades=[], swapping=false, previousTurn='';
   const textures=new Map();
   const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   function material(color,metalness=0){return new T.MeshStandardMaterial({color,metalness,roughness:metalness?.34:.89});}
@@ -64,55 +64,86 @@ export function createTable(canvas) {
     return root;
   }
   function shears(isCut) {
-    scissors=screen(new T.Group(),640,305,21);pieces.add(scissors);scissors.rotation.z=-.19;
+    scissors=screen(new T.Group(),640,304,21);pieces.add(scissors);scissors.rotation.z=-.30;scissors.scale.setScalar(1.16);
     blades=[];
     for(const side of [-1,1]){
       const jaw=new T.Group();scissors.add(jaw);blades.push(jaw);
       const shape=new T.Shape();shape.moveTo(-4,-5);shape.quadraticCurveTo(-12,36,-2,98);shape.quadraticCurveTo(9,59,6,5);shape.lineTo(7,-29);shape.lineTo(2,-37);shape.lineTo(-3,-25);shape.closePath();
       place(jaw,new T.ExtrudeGeometry(shape,{depth:4,bevelEnabled:true,bevelSize:1.5,bevelThickness:1.5,bevelSegments:2,steps:1}),material(side<0?'#d8c393':'#ddcaa7',.58),0,0,side);
+      thread(jaw,[[-3,11,7],[0,47,7],[-2,89,7]],'#f3e0ad',1.25);
       const ring=place(jaw,new T.TorusGeometry(17,4.8,12,48),material(gold,.65),4,-40,1);ring.scale.set(.82,1.38,1);
     }
     place(scissors,new T.SphereGeometry(7,16,10),material('#e6b964',.72),0,0,7);
     if(isCut) for(const dir of [-1,1]) {
-      thread(scissors,[[dir*6,24,0],[dir*47,40,1],[dir*92,17,0],[dir*144,28,1]],dir<0?'#e7c48c':'#ec9779',2);
-      thread(scissors,[[dir*132,34,1],[dir*144,28,1],[dir*133,20,1]],'#ebce95',1.8);
+      const line=screen(new T.Group(),640,318,15);pieces.add(line);
+      thread(line,[[-dir*137,-16,1],[-dir*66,dir*18,1],[0,19,1],[dir*69,dir*37,1],[dir*158,dir*11-3,1]],dir<0?'#ffcd83':'#ed9c79',1.8);
+      thread(line,[[dir*146,dir*11+4,1],[dir*158,dir*11-3,1],[dir*147,dir*11-9,1]],'#ffcc94',2);
     }
   }
-  function crown() {
-    const root=screen(new T.Group(),818,156,30);root.rotation.z=-.33;pieces.add(root);
+  function crown(fallen) {
+    const root=screen(new T.Group(),fallen?819:917,fallen?172:148,30);root.rotation.z=fallen?-.64:.035;pieces.add(root);
     const s=new T.Shape();s.moveTo(-31,0);s.lineTo(-38,36);s.lineTo(-15,21);s.lineTo(0,45);s.lineTo(17,20);s.lineTo(34,35);s.lineTo(27,0);s.closePath();
     place(root,new T.ExtrudeGeometry(s,{depth:8,bevelSize:1,bevelThickness:2,bevelSegments:2}),material(gold,.5),0,0,0);
   }
   function render(state,hit,selection) {
     if(stage!==state.stage){clear(board);stage=state.stage;plane(board,1280,800,map('felt'+stage,()=>feltPrint(stage)),0,0,-5);}
-    clear(pieces);moving=[];
-    card(hit.player,234,151,250,345,[],true,-.023);
-    card(hit.enemy,796,151,250,345,[],true,.023);
+    const turn=state.stage+'-'+state.turn;
+    swapAt=previousTurn===turn && swapping!==hit.cut && !state.outcome ? time : -10;
+    previousTurn=turn;
+    clear(pieces);moving=[];held=[];swapping=hit.cut;
+    const terminal=Boolean(state.outcome);
+    const w=terminal?203:250,h=terminal?254:345,y=terminal?137:151;
+    card(hit.player,359-w/2,y,w,h,[],true,-.023);
+    card(hit.enemy,921-w/2,y,w,h,[],true,.023);
     shears(hit.cut);
-    state.you.hand.forEach((c,i)=>card(c,handX(i),570,203,197,[selection.head===i?'head':'',selection.body===i?'body':'']));
-    if(hit.move.keep) card(hit.move.keep,1004,585,192,177,[],false,-.035);
+    state.you.hand.forEach((c,i)=>held.push(card(c,handX(i),570,203,197,[selection.head===i?'head':'',selection.body===i?'body':''])));
+    if(hit.move.keep&&!state.outcome) card(hit.move.keep,1004,585,192,177,[],false,-.035);
     const count=state.outcome?state.foe.hand.length:state.foe.hand.length-1;
     for(let i=0;i<count;i++){
       const root=screen(new T.Group(),991+85*i,72,4+i);root.rotation.z=.04-i*.045;pieces.add(root);
       shadow(root,80,96);box(root,80,96,4,material('#9c794d'),0,0,0);
-      plane(root,79,95,map('back',backPrint),0,0,2.1);
+      plane(root,79,95,map('back'+stage,()=>backPrint(stage)),0,0,2.1);
     }
-    if(state.stage===2)crown();
+    if(state.stage===2)crown(state.outcome==='win');
+    if(state.outcome){
+      for(const dir of [-1,1]){
+        const loose=screen(new T.Group(),640,291,16);pieces.add(loose);
+        thread(loose,[[dir*183,10,1],[dir*142,21,3],[dir*116,2,1],[dir*71,-11,1],[dir*49,4,1]],'#c69a72',1.7);
+        for(let n=-1;n<=1;n++)thread(loose,[[dir*50,4,1],[dir*44,8+n*3,1],[dir*(34+n*2),6+n*8,1]],'#f2ce9e',.8);
+      }
+    }
+    if(state.outcome && hit.cancelled){
+      const x=hit.cancelled==='rival'?847:285;
+      const mark=screen(new T.Group(),x,191,29);pieces.add(mark);
+      for(const direction of [-1,1]){
+        const stroke=box(mark,76,12,4,material('#422736'),0,0,0);stroke.rotation.z=.73*direction;
+        const center=box(mark,70,5.5,4,material('#ee7659'),0,0,4);center.rotation.z=.73*direction;
+      }
+    }
+    if(state.outcome==='loss' && state.stage===1){
+      const crack=screen(new T.Group(),991,173,16);pieces.add(crack);
+      thread(crack,[[0,0,1],[-12,-20,1],[-7,-28,1],[-20,-56,1]],'#5d5550',2.2);
+    }
   }
   function tick(now){
     time=now/1000;
     const t=time-actionAt, pulse=reduced()?0:Math.sin(Math.PI*Math.min(1,t/.48));
     blades.forEach((jaw,i)=>jaw.rotation.z=(i?1:-1)*(.42-.34*pulse+(reduced()?0:.018*Math.sin(time*1.8))));
     for(const {side,cy,left} of moving){
-      side.position.y=cy+9*pulse;
+      const progress=reduced()?1:Math.min(1,Math.max(0,(time-swapAt)/.34));
+      const distance=1-progress*progress*(3-2*progress);
+      side.position.x=(left?1:-1)*562*distance;
+      side.position.z=38*Math.sin(Math.PI*progress);
+      side.position.y=cy+(swapping?3:0)+12*pulse+Math.sin(Math.PI*progress)*(left?19:-15);
       side.rotation.y=pulse*(left?.3:-.3);
+      side.rotation.z=swapping?(left?.016:-.016):0;
     }
-    pieces.children.slice(3,7).forEach((obj,i)=>{
+    held.forEach((obj,i)=>{
       if(reduced())return;
       const phase=Math.min(1,Math.max(0,(time-dealingAt-i*.06)*3));
       obj.rotation.x=(1-phase)*.95;
     });
-    renderer.render(scene,camera);frame=requestAnimationFrame(tick);
+    renderer.render(scene,camera);requestAnimationFrame(tick);
   }
   function resize(){renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);}
   new ResizeObserver(resize).observe(canvas);resize();tick(performance.now());
