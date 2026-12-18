@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {advanceDuel, prizeSlot, retryDuel, startRun} from '../game/campaign.js';
 import {chooseBastionReply, chooseCrownStitch, chooseRipperCard} from '../game/rivals.js';
 import {previewClash, resolveClash} from '../game/duel.js';
@@ -122,3 +123,56 @@ assert.equal(stats(threat.played).effect,'QUICK');
 assert.deepEqual(threat.played,stitchCards(testHand,threat.head,threat.body).played);
 assert.notDeepEqual(startRun(13,false).you.hand,startRun(13).you.hand);
 console.log('32/32 opening moves on each branch. 768 + 768 two-turn paths. Only B, A, C lead at +8.5. A +11/+6, B +11/+6, C +7/+10. Campaign, intent, ownership, speed, HP and retry checks passed.');
+
+function beforeFinalClash(shot) {
+  let state=startRun(shot.seed);
+  for(const action of shot.inputs.slice(0,-1)){
+    if(Array.isArray(action))resolveClash(state,...action);
+    else if(action==='skip'||action==='accept')state=advanceDuel(state,action==='accept');
+  }
+  return state;
+}
+const [,winShot,lossShot]=JSON.parse(readFileSync(new URL('../shots.json',import.meta.url),'utf8'));
+const crown=beforeFinalClash(winShot);
+assert.deepEqual([crown.stage,crown.turn,crown.you.hp,crown.foe.hp],[2,8,5,1]);
+const quick=resolveClash(crown,...winShot.inputs.at(-1));
+assert.deepEqual([quick.player.head.animal,quick.player.body.animal,quick.you.effect,quick.you.atk,quick.you.def],['Finch','Cat','QUICK',3,3]);
+assert.deepEqual([quick.deal,quick.take,quick.cancelled,quick.cancelledDamage,crown.you.hp,crown.foe.hp],[1,0,'rival',6,5,0]);
+
+const pre=beforeFinalClash(lossShot), last=lossShot.inputs.at(-1);
+assert.deepEqual([pre.stage,pre.turn,pre.you.hp,pre.foe.hp,pre.cut,pre.intent.intent],[1,6,5,7,1,'RIPOSTE']);
+assert.deepEqual([pre.last.player.head.animal,pre.last.you.atk,pre.last.enemy.body.animal,pre.last.rival.def,pre.last.deal],['Fawn',5,'Pangolin',6,0]);
+const lost=structuredClone(pre), saved=structuredClone(pre);
+const realHit=resolveClash(lost,...last);
+const cutHit=resolveClash(saved,last[0],last[1],true);
+assert.deepEqual([realHit.deal,realHit.take,lost.you.hp,lost.foe.hp,lost.cut,lost.missedCutWin],[0,5,0,7,1,true]);
+assert.deepEqual([cutHit.deal,cutHit.take,cutHit.you.atk,cutHit.you.def,cutHit.rival.atk,cutHit.rival.def,saved.you.hp,saved.foe.hp],[7,0,9,2,2,2,5,0]);
+assert.deepEqual(halves(lost),halves(pre));assert.deepEqual(retryDuel(lost),retryDuel(pre));
+assert.equal(Boolean(saved.missedCutWin),false);
+for(const [hp,turn,alternative] of [[8,6,''],[12,9,'draw'],[13,9,'loss']]){
+  const actual=structuredClone(pre);actual.foe.hp=hp;actual.turn=turn;
+  const other=structuredClone(actual);
+  resolveClash(actual,...last);resolveClash(other,last[0],last[1],true);
+  assert.equal(actual.outcome,'loss');assert.equal(other.outcome,alternative);
+  assert.equal(actual.missedCutWin,false);
+}
+const exhausted=structuredClone(pre);exhausted.cut=0;
+resolveClash(exhausted,...last);
+assert.equal(exhausted.outcome,'loss');assert.equal(Boolean(exhausted.missedCutWin),false);
+let differentPair=false;
+for(let h=0;h<4;h++)for(let b=0;b<4;b++){
+  const actual=structuredClone(pre), other=structuredClone(pre);
+  resolveClash(actual,h,b,false);resolveClash(other,h,b,true);
+  if(actual.outcome==='loss' && other.outcome!=='win'){
+    assert.equal(actual.missedCutWin,false);
+    differentPair=true;
+  }
+}
+assert.ok(differentPair,'A winning cut using a different pair must not qualify');
+const enemyQuick=speedFixture(false,true);
+assert.equal(resolveClash(enemyQuick,0,0,false).cancelledDamage,6);
+const harmless=speedFixture(true,false);
+harmless.you.hand[0].body.value=9;
+const skippedHit=resolveClash(harmless,0,0,false);
+assert.equal(skippedHit.cancelled,'rival');assert.equal(skippedHit.cancelledDamage,0);
+console.log('CROWN: 1 first, 6 canceled. BASTION: 0/7 actual, 5/0 with CUT. Same-pair, survival, draw, loss, spent-cut and zero-damage negatives passed.');

@@ -69,6 +69,13 @@ def replay(browser, origin, shot, output, mouse=False):
         activate("primary")
         page.wait_for_function("turn => { const s=document.querySelector('#stage').dataset; return s.turn!==turn || ['win','draw','loss'].includes(s.phase) }", arg=before)
     page.wait_for_selector(shot["wait"])
+    for selector, expected in shot.get("expect", {}).items():
+        node = page.locator(selector)
+        if expected is None:
+            assert node.is_hidden(), selector
+        else:
+            assert node.is_visible(), selector
+            assert " ".join(node.inner_text().split()) == expected, (selector, node.inner_text(), expected)
     page.mouse.move(5, 5)
     page.wait_for_timeout(950)
     if output:

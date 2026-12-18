@@ -1,5 +1,5 @@
 [
   {"name":"01-snip.jpg","seed":2,"inputs":[],"wait":"[data-phase=title]"},
   {"name":"02-crown.jpg","seed":6,"inputs":["primary",[1,0,1],[2,1,0],[2,0,0],"next","skip",[1,0,1],[3,0,0],[0,3,0],[3,0,0],[1,1,0],[3,3,0],[2,1,0],[3,1,0],"next","skip",[1,1,1],[0,2,0],[0,0,0],[0,0,0],[3,0,0],[0,3,0],[1,0,0],[0,1,0]],"wait":"[data-boss='2'][data-phase=win]"},
-  {"name":"03-riposte.jpg","seed":5,"inputs":["primary",[1,0,1],[3,0,0],[3,1,0],"next","skip",[3,0,1],[2,3,0],[1,3,0],[2,1,0],[0,2,0],[1,0,0],[0,2,0]],"wait":"[data-boss='1'][data-phase=loss]"}
+  {"name":"03-riposte.jpg","seed":20,"inputs":["primary",[1,0,1],[2,1,0],[2,0,0],"next","skip",[0,3,0],[3,3,0],[0,1,0],[3,0,0],[3,3,0],[2,2,0]],"wait":"[data-boss='1'][data-phase=loss]"}
 ]

@@ -25,19 +25,17 @@ h1{margin:-1px 0 0;font-size:74px;letter-spacing:-4px;line-height:.98;color:#ffe
 .wing>strong{display:block;margin-top:6px;font-size:47px;line-height:1.04}
 #intent{font-size:33px;min-height:49px;color:#ffd59c}
 .delta{margin-top:60px;padding:14px 0 8px;border-block:1px solid #978668}
-.delta small{font-size:21px;letter-spacing:3px}
-.delta b{display:block;font-size:49px;white-space:nowrap;line-height:1.22}
-.delta i{font-size:.78em;color:#c4c8b2;font-style:normal}
+.delta small{font-size:28px;letter-spacing:3px}
+.delta b{display:block;font-size:64px;white-space:nowrap;line-height:1.16}
+.delta i{font-size:.60em;color:#d2cfb9;font-style:normal}
 .left .delta b{color:#ffc7a4}.right .delta b{color:#ffda8c}
-#cutBlock{position:absolute;width:270px;left:505px;top:387px;text-align:center}
-#cut{min-width:212px;background:#2b3530;color:var(--paper);border:2px solid #d2a361;border-radius:9px;padding:8px 13px}
-#cut small{font-size:15px}#cut b{font-size:35px;display:block}
-#cut span{font-size:12px;color:#ffcc86}
+#cutBlock{position:absolute;width:270px;left:505px;top:415px;text-align:center}
+#cut{min-width:244px;background:#27352e;color:var(--paper);border:3px double #efc381;border-radius:6px;padding:3px 12px}
+#cut small{font-size:21px}#cut b{font-size:37px;display:block}
+#cut span{font-size:15px;color:#ffcc86;letter-spacing:3px}
 #odds{display:none;font:16px Arial,sans-serif;margin:6px auto 0;color:#ffebbc}
 #cutBlock:focus-within #odds,#cutBlock:hover #odds{display:block}
 #cutBlock #odds[hidden]{display:none}
-#leftFoot,#rightFoot{position:absolute;top:503px;width:288px;text-align:center;font-size:16px;letter-spacing:1.3px;color:#ebd3aa}
-#leftFoot{left:215px}#rightFoot{left:777px}
 #handLabel,#keepLabel{position:absolute;top:547px;font-size:16px;letter-spacing:2px}
 #handLabel{left:51px}#handLabel span{margin-left:19px;color:#ffc281}
 #keepLabel{left:1004px;color:#e6c99a}
@@ -47,13 +45,27 @@ h1{margin:-1px 0 0;font-size:74px;letter-spacing:-4px;line-height:.98;color:#ffe
 .slot button:hover,.slot button:focus-visible{outline:3px solid #fac377;outline-offset:-4px;background:#ffa94822}
 .pickHead{top:0;height:47%}.pickWhole{top:47%;height:12%}.pickBody{top:59%;height:41%}
 .slot .pickWhole{color:#fff1cf;font:bold 14px/1 Arial,sans-serif;text-transform:uppercase;text-align:left;letter-spacing:.8px;text-shadow:0 1px #382a23;padding-left:9px;background:linear-gradient(90deg,#483b31 0%,#53483adc 48%,transparent 76%);height:10%;top:49%}
-#result{position:absolute;left:23px;top:400px;width:1234px;min-height:148px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 18px;background:#172324;border-block:4px double #ddbd83;box-shadow:0 6px 20px #14241fc0}
-#stageLabel{font-size:25px;letter-spacing:1px}
-#stage:is([data-phase=win],[data-phase=loss],[data-phase=draw]) .wing{top:150px}
-#stage:is([data-phase=win],[data-phase=loss],[data-phase=draw]) .delta{margin-top:30px}
-#stage:is([data-phase=win],[data-phase=loss],[data-phase=draw]) #handLabel{top:552px}
+#result{position:absolute;left:23px;top:480px;width:1234px;height:104px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:2px 28px;background:#172324;border-block:4px double #ddbd83;box-shadow:0 6px 18px #14241f80}
+#stageLabel{font:bold 34px 'Arial Narrow',Arial,sans-serif;letter-spacing:1px;color:#e0cba5}
+.ended header{left:48px;top:21px}.ended header small{display:none}.ended h1{font-size:39px;letter-spacing:-2px}
+.ended #rulesButton{left:320px;top:34px}.ended #turn{left:321px;top:69px}
+.ended .wing.left{left:48px;top:62px;width:290px;display:flex;gap:16px;align-items:baseline}
+.ended .wing.left small,.ended #opponent small{font-size:21px}
+.ended .wing.left strong,.ended #bossHP{font-size:51px}
+.ended #opponent{right:78px;top:30px;min-width:290px}
+.ended #opponent strong{display:inline;margin-right:18px}
+.ended .wing.right,.ended .delta{display:none}
+.ended #handLabel{left:53px;top:657px;width:190px;font-size:19px}
+.ended #handLabel span{display:block;margin:7px 0 0;font-size:15px}
+#recap{position:absolute;left:365px;top:139px;width:550px;height:335px;text-align:center;color:#ffe2a5}
+#cause{display:block;font:bold 67px/1.05 Georgia,serif;letter-spacing:-2px}
+#impact{display:block;font:bold 52px/1.05 'Arial Narrow',Arial,sans-serif;margin-top:9px}
+#canceled{position:absolute;top:194px;width:100%;font:bold 53px/.98 'Arial Narrow',Arial,sans-serif;color:#fff0d2}
+#canceled s{text-decoration-color:#ec9b67;text-decoration-thickness:5px}
+#missed{position:absolute;top:234px;left:100px;right:18px;font:bold 49px/1.05 'Arial Narrow',Arial,sans-serif;color:#eee6c9}
+.bothNotes #canceled{top:190px;font-size:38px}.bothNotes #canceled br{display:none}
+[data-phase=loss] #cause,[data-phase=loss] #impact{color:#ffd2b9}
 #result h2{font-size:98px;letter-spacing:-5px;margin:0;line-height:1}
-#result strong,#result b{display:block;font: bold 54px/1.08 'Arial Narrow',Arial,sans-serif;letter-spacing:-2px;color:#ffdfad}
 #result button{font-size:40px;padding:10px}
 dialog{position:absolute;margin:auto;max-width:760px;padding:32px 38px;border:4px double #917246;border-radius:10px;background:#f2e0b9;color:var(--ink);font-size:21px}
 dialog::backdrop{background:#071715bb}

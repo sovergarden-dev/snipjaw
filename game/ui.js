@@ -19,6 +19,7 @@ export function makeSlots(select) {
 }
 export function showTable(state,mode,selection,hit,plain) {
   const boss=bosses[state.stage], over=Boolean(state.outcome);
+  el('stage').classList.toggle('ended',over);
   el('boss').textContent=boss;
   el('bout').textContent='DUEL '+(state.stage+1)+' / 3';
   el('bossHP').textContent=state.foe.hp+' HP';
@@ -35,9 +36,7 @@ export function showTable(state,mode,selection,hit,plain) {
   el('cutBlock').hidden=over;
   const odds=state.opening&&state.stage===0&&state.turn===1;
   el('odds').hidden=!odds;el('ruleOdds').textContent=odds?'Next attack 4 or 9 · Even odds':'';
-  el('leftFoot').textContent=hit.player.head.animal+' / '+hit.player.body.animal;
-  el('rightFoot').textContent=hit.enemy.head.animal+' / '+hit.enemy.body.animal;
-  el('stitch').textContent=over?'FINAL HAND':hit.move.keep?'STITCH · HEAD '+(selection.head+1)+' + BODY '+(selection.body+1):'WHOLE CARD · '+(selection.head+1);
+  el('stitch').textContent=over?'':hit.move.keep?'STITCH':'WHOLE CARD · '+(selection.head+1);
   el('turn').textContent='TURN '+state.turn+' / 9';
   el('turn').hidden=mode==='title';
   el('keepLabel').hidden=over;el('emptyKeep').hidden=Boolean(hit.move.keep)||over;
@@ -46,17 +45,22 @@ export function showTable(state,mode,selection,hit,plain) {
     [...slot.children].forEach((btn,j)=>{
       const text=['Select head','Play whole card','Select body'][j]+' '+(i+1)+' · '+c.head.animal+' '+c.head.value+' ATK / '+c.body.animal+' '+c.body.value+' DEF';
       btn.setAttribute('aria-label',text);btn.title=text;
-      if(j===1)btn.textContent=(i+1)+' · '+(c.head.animal===c.body.animal?c.head.animal:c.head.animal+' / '+c.body.animal);
+      if(j===1)btn.textContent=String(i+1);
     });
   });
   el('result').hidden=!over;
+  el('recap').hidden=!over;
   if(over) {
     const win=state.outcome==='win', draw=state.outcome==='draw';
-    el('stageLabel').textContent=boss+' · '+(state.stage+1)+'/3 · '+(win?'YOU '+state.you.hp:state.foe.hp)+' HP';
+    el('stageLabel').textContent=boss+' · '+(state.stage+1)+'/3';
     el('result').querySelector('h2').textContent=draw?'DRAW':win?'YOU WIN':'YOU LOSE';
     const byHP=state.you.hp>0&&state.foe.hp>0;
-    el('cause').textContent=draw?'TIED HP':byHP?'TURN 9 · HP':hit.cancelled?'QUICK · HIT FIRST':hit.intent==='RIPOSTE'&&!win?'RIPOSTE · '+hit.take:(win?hit.you.effect:hit.rival.effect)||'CLASH';
-    el('score').textContent=(win?boss:'YOU')+' '+(win?state.foe.hp:state.you.hp)+' HP';
+    el('cause').textContent=byHP?'TURN NINE':draw?'DOUBLE KO':hit.cancelled?'QUICK':!win&&hit.intent==='RIPOSTE'?'RIPOSTE':(win?hit.you.effect:hit.rival.effect)||'CLASH';
+    el('impact').textContent=byHP?(draw?'TIED HP':'HIGHER HP'):draw?'SIMULTANEOUS':hit.cancelled?(win?hit.deal:hit.take)+' DMG FIRST':'−'+(win?hit.deal:hit.take)+' HP';
+    el('canceled').hidden=hit.cancelledDamage<=0;
+    el('canceled').querySelector('s').textContent=String(hit.cancelledDamage);
+    el('missed').hidden=!state.missedCutWin;
+    el('recap').classList.toggle('bothNotes',Boolean(hit.cancelledDamage && state.missedCutWin));
     el('next').textContent=draw?'REMATCH':win?(state.stage===2?'NEW RUN':'SPOILS'):'RETRY DUEL';
   }
 }

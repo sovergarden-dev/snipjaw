@@ -17,39 +17,48 @@ function noise(g,w,h,count,color) {
   g.fillStyle=color;
   for(let i=0;i<count;i++) g.fillRect(n()*w,n()*h,1+n()*2,.7);
 }
-export function cardHalf(part,upper,score,effect,selected,large) {
+export function cardHalf(part,upper,score,effect,selected,large,facing=1) {
   const w=240,h=upper?169:143;
   return surface(w,h,g=>{
     const shade=g.createLinearGradient(0,0,w,h);
     shade.addColorStop(0,'#fff0c9');shade.addColorStop(1,upper?'#e8cc98':'#d6bb90');
     g.fillStyle=shade;g.fillRect(0,0,w,h);
     g.strokeStyle='#8b6647';g.lineWidth=2;g.strokeRect(5,upper?5:-5,w-10,h);
-    noise(g,w,h,1850,'rgba(67,38,21,.1)');
+    noise(g,w,h,450,'rgba(67,38,21,.09)');
+    g.fillStyle='#7d694c';g.globalAlpha=.16;
+    g.fillRect(7,upper?33:4,78,upper?h-41:h-43);g.globalAlpha=1;
     g.save();
-    const centerX=148;
+    const centerX=159;
     if(upper) {
       g.translate(centerX,h-3);
-      const k=part.animal==='Hare'?1.08:1.22;
-      g.scale(k*(large?.94:.80),k);drawHead(g,part.animal);
+      const k=part.animal==='Hare'?.94:1.13;
+      g.scale((facing<0?-1:1)*k*(large?.91:.87),k);drawHead(g,part.animal);
     } else {
-      g.translate(centerX,0);g.scale(large?1.18:.98,1.22);drawBody(g,part.animal,part.suit);
+      g.translate(centerX,0);g.scale((facing<0?-1:1)*(large?1.16:1),1.31);drawBody(g,part.animal,part.suit);
     }
     g.restore();
     const ink='#322a27';
-    label(g,upper?'ATK':'DEF',16,upper?34:37,large?25:28,ink,'left','Arial');
-    label(g,String(score),14,upper?92:95,66,ink);
-    drawSuit(g,part.suit,33,upper?123:119,32);
-    if(upper) {
-      label(g,part.animal.toUpperCase(),w-12,20,15,ink,'right','Georgia');
-      if(score!==part.value) label(g,part.value+' + 2',16,160,19,ink,'left','Arial');
-    } else {
-      const tag=effect || part.animal.toUpperCase();
-      g.fillStyle=effect?dyes[{BITE:0,SHELL:1,QUICK:2}[effect]]:'#5d4a3e';
-      g.beginPath();g.roundRect(76,103,144,32,5);g.fill();
-      label(g,tag,148,127,24,'#fff6db','center','Georgia');
-      if(score!==part.value) label(g,part.value+'+2',42,94,15,ink,'left','Arial');
+    const capY=upper?4:h-35;
+    if(selected){
+      g.strokeStyle='#e4a047';g.lineWidth=7;g.strokeRect(4,4,w-8,h-8);
     }
-    if(selected) {g.strokeStyle='#f79d4a';g.lineWidth=8;g.strokeRect(4,4,w-8,h-8);g.strokeStyle='#482f28';g.lineWidth=2;g.strokeRect(9,9,w-18,h-18);}
+    g.fillStyle=selected?'#893e30':large?'#3d3a32':'#d2ba91';
+    g.fillRect(5,capY,w-10,31);
+    const capInk=selected||large?'#fff0d0':ink;
+    if(selected||large)label(g,upper?'HEAD':'BODY',14,capY+22,selected?23:16,capInk,'left','Arial');
+    label(g,part.animal.toUpperCase(),w-14,capY+24,24,capInk,'right');
+    const labelY=upper?65:30;
+    label(g,upper?'ATK':'DEF',12,labelY,23,ink,'left','Arial');
+    drawSuit(g,part.suit,73,labelY-9,29);
+    label(g,String(score),45,upper?126:82,66,ink,'center');
+    const bonus=score!==part.value;
+    if(bonus || (upper&&effect==='QUICK')){
+      const tag=effect+(bonus?' +'+(score-part.value):'');
+      g.fillStyle=dyes[{BITE:0,SHELL:1,QUICK:2}[effect]];
+      const y=upper?132:82;
+      g.fillRect(7,y,92,24);
+      label(g,tag,53,y+18,18,effect==='QUICK'?'#221e19':'#fff8dd','center','Arial');
+    }
     g.strokeStyle='#655041';g.lineWidth=2;g.setLineDash([6,5]);
     g.beginPath();g.moveTo(8,upper?h-3:4);g.lineTo(w-8,upper?h-3:4);g.stroke();
   });
@@ -70,7 +79,7 @@ export function feltPrint(stage) {
     const felt=g.createRadialGradient(525,300,75,650,400,800);
     felt.addColorStop(0,['#31574f','#385c64','#61553e'][stage]);felt.addColorStop(.66,['#173b37','#203e49','#3c4337'][stage]);felt.addColorStop(1,'#132b2b');
     g.fillStyle=felt;g.fillRect(0,0,1280,800);
-    noise(g,1280,800,95000,'rgba(230,223,167,.09)');
+    noise(g,1280,800,36000,'rgba(230,223,167,.075)');
     const border=(x,y,w,h,color,width)=>{g.strokeStyle=color;g.lineWidth=width;g.strokeRect(x,y,w,h);};
     border(7,7,1266,786,'#563d34',14);border(16,16,1248,768,'#bb9667',2);border(21,21,1238,758,'#897552',1);
     for(const x of [26,1254])for(const y of [26,774]){

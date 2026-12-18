@@ -44,6 +44,22 @@ export function createTable(canvas) {
     const mat=map('shadow',()=>shadowTexture);mat.transparent=true;mat.depthWrite=false;
     plane(group,w*1.38,h*1.23,mat,3,-6,-3);
   }
+  function tornEdge(side,w,edge,upper) {
+    const outward=upper?-1:1;
+    const rim=new T.Shape();
+    rim.moveTo(-w/2,edge-outward*2);
+    rim.lineTo(w/2,edge-outward*2);
+    for(let i=0;i<=32;i++){
+      rim.lineTo(w/2-i*w/32,edge+outward*(i%2?4.2:1));
+    }
+    rim.closePath();
+    place(side,new T.ShapeGeometry(rim),new T.MeshBasicMaterial({color:upper?'#dfc49a':'#998365',side:T.DoubleSide}),0,0,2.7);
+    for(let i=0;i<9;i++){
+      const sx=w*(.02+i*.037);
+      const tuft=place(side,new T.IcosahedronGeometry(1,1),new T.MeshStandardMaterial({color:i%3?'#fff3d6':'#deceac',roughness:1}),sx,edge+outward*(i%3),2);
+      tuft.scale.set(w/31,3+(i*7%5),2.7);tuft.rotation.z=(i%3-1)*.22;
+    }
+  }
   function card(card,x,y,w,h,selected=[],large=false,tilt=0) {
     const root=screen(new T.Group(),x+w/2,y+h/2,7);pieces.add(root);root.rotation.z=tilt;
     const score=stats(card),hh=h*.54;
@@ -53,9 +69,11 @@ export function createTable(canvas) {
       const side=new T.Group();side.position.y=cy;root.add(side);
       box(side,w,height-2,4,material('#8d7050'),0,-1,0);
       const value=upper?score.atk:score.def;
-      const stamp=[part.id,upper,value,score.effect,active,large].join('/');
-      plane(side,w-2,height-2,map(stamp,()=>cardHalf(part,upper,value,score.effect,active,large)),0,0,2.15);
+      const facing=large && x>640?-1:1;
+      const stamp=[part.id,upper,value,score.effect,active,large,facing].join('/');
+      plane(side,w-2,height-2,map(stamp,()=>cardHalf(part,upper,value,score.effect,active,large,facing)),0,0,2.15);
       if(large && upper) moving.push({side,cy,left:x<640});
+      if(large && swapping)tornEdge(side,w,(upper?-1:1)*height/2,upper);
     }
     if(large) for(let i=0;i<10;i++){
       const sx=-w*.44+i*w*.096;
@@ -63,8 +81,8 @@ export function createTable(canvas) {
     }
     return root;
   }
-  function shears(isCut) {
-    scissors=screen(new T.Group(),640,304,21);pieces.add(scissors);scissors.rotation.z=-.30;scissors.scale.setScalar(1.16);
+  function shears(isCut,x=640,y=348,scale=1.10) {
+    scissors=screen(new T.Group(),x,y,22);pieces.add(scissors);scissors.rotation.z=-.12;scissors.scale.setScalar(scale);
     blades=[];
     for(const side of [-1,1]){
       const jaw=new T.Group();scissors.add(jaw);blades.push(jaw);
@@ -75,55 +93,68 @@ export function createTable(canvas) {
     }
     place(scissors,new T.SphereGeometry(7,16,10),material('#e6b964',.72),0,0,7);
     if(isCut) for(const dir of [-1,1]) {
-      const line=screen(new T.Group(),640,318,15);pieces.add(line);
-      thread(line,[[-dir*137,-16,1],[-dir*66,dir*18,1],[0,19,1],[dir*69,dir*37,1],[dir*158,dir*11-3,1]],dir<0?'#ffcd83':'#ed9c79',1.8);
-      thread(line,[[dir*146,dir*11+4,1],[dir*158,dir*11-3,1],[dir*147,dir*11-9,1]],'#ffcc94',2);
+      const line=screen(new T.Group(),640,296,15);pieces.add(line);
+      const color=dir<0?'#ffd87a':'#64cccf';
+      const route=[[-dir*154,-24,0],[-dir*100,-12,3],[-dir*40,26,5],[dir*4,39,6],[dir*69,52,4],[dir*130,40,2],[dir*144,40,2]];
+      thread(line,route,color,4);
+      const arrow=place(line,new T.ConeGeometry(12,24,3),material(color),dir*148,40,3);
+      arrow.rotation.z=-dir*Math.PI/2;
     }
   }
   function crown(fallen) {
-    const root=screen(new T.Group(),fallen?819:917,fallen?172:148,30);root.rotation.z=fallen?-.64:.035;pieces.add(root);
+    const root=screen(new T.Group(),fallen?872:917,fallen?189:148,30);root.rotation.z=fallen?-.68:.035;pieces.add(root);
     const s=new T.Shape();s.moveTo(-31,0);s.lineTo(-38,36);s.lineTo(-15,21);s.lineTo(0,45);s.lineTo(17,20);s.lineTo(34,35);s.lineTo(27,0);s.closePath();
-    place(root,new T.ExtrudeGeometry(s,{depth:8,bevelSize:1,bevelThickness:2,bevelSegments:2}),material(gold,.5),0,0,0);
+    place(root,new T.ExtrudeGeometry(s,{depth:8,bevelSize:1,bevelThickness:2,bevelSegments:2}),material('#edc77b',.27),0,0,0);
+    box(root,59,6,3,material('#795538',.38),-2,4,9);
+    place(root,new T.OctahedronGeometry(6),material('#46776e'),-2,15,9);
+  }
+  function lastStrike(hit,state) {
+    const root=screen(new T.Group(),640,313,13);pieces.add(root);
+    if(hit.cancelledDamage>0){
+      const direction=hit.cancelled==='rival'?1:-1;
+      root.scale.x=direction;
+      const flash=new T.Shape();
+      flash.moveTo(-246,-16);flash.lineTo(-46,6);flash.lineTo(-70,19);
+      flash.lineTo(83,8);flash.lineTo(67,19);flash.lineTo(248,20);
+      flash.lineTo(40,-6);flash.lineTo(56,-18);flash.lineTo(-63,-5);flash.closePath();
+      place(root,new T.ExtrudeGeometry(flash,{depth:3,bevelThickness:1.4,bevelSize:1.4,bevelSegments:1}),material('#f4bc49',.24),0,0,3);
+      for(const dir of [-1,1]){
+        thread(root,[[dir*230,-1,0],[dir*164,dir*13,0],[dir*88,dir*24,0]],'#f2d18a',1.8);
+        thread(root,[[dir*225,-11,0],[dir*180,-9,1],[dir*114,-20,0]],'#c7a276',1.1);
+      }
+    } else if(state.outcome==='loss' && hit.take>0) {
+      for(const dir of [-1,1]){
+        const snapped=[[dir*253,-3,0],[dir*193,-1,1],[dir*130,12,1],[dir*62,7,2],[dir*25,-5,2]];
+        thread(root,snapped,'#de6650',5.5);
+        for(let n=-2;n<=2;n++)thread(root,[[dir*29,-5,2],[dir*21,2+n*4,2],[dir*(8+n*3),2+n*8,2]],'#f59c7a',1.6);
+      }
+    }
+    if(state.missedCutWin)shears(false,447,405,.42);
   }
   function render(state,hit,selection) {
     if(stage!==state.stage){clear(board);stage=state.stage;plane(board,1280,800,map('felt'+stage,()=>feltPrint(stage)),0,0,-5);}
     const turn=state.stage+'-'+state.turn;
     swapAt=previousTurn===turn && swapping!==hit.cut && !state.outcome ? time : -10;
     previousTurn=turn;
-    clear(pieces);moving=[];held=[];swapping=hit.cut;
+    clear(pieces);moving=[];held=[];blades=[];swapping=hit.cut&&!state.outcome;
     const terminal=Boolean(state.outcome);
-    const w=terminal?203:250,h=terminal?254:345,y=terminal?137:151;
-    card(hit.player,359-w/2,y,w,h,[],true,-.023);
-    card(hit.enemy,921-w/2,y,w,h,[],true,.023);
-    shears(hit.cut);
-    state.you.hand.forEach((c,i)=>held.push(card(c,handX(i),570,203,197,[selection.head===i?'head':'',selection.body===i?'body':''])));
+    const w=terminal?272:250,h=terminal?333:345,y=terminal?134:151;
+    card(hit.player,(terminal?222:359)-w/2,y,w,h,[],true,-.023);
+    card(hit.enemy,(terminal?1058:921)-w/2,y,w,h,[],true,.023);
+    if(state.cut&&!terminal)shears(hit.cut);
+    state.you.hand.forEach((c,i)=>{
+      const x=terminal?640-(state.you.hand.length*249-14)/2+249*i:handX(i);
+      held.push(card(c,x,terminal?594:570,terminal?235:203,terminal?180:197,[selection.head===i?'head':'',selection.body===i?'body':'']));
+    });
     if(hit.move.keep&&!state.outcome) card(hit.move.keep,1004,585,192,177,[],false,-.035);
     const count=state.outcome?state.foe.hand.length:state.foe.hand.length-1;
     for(let i=0;i<count;i++){
-      const root=screen(new T.Group(),991+85*i,72,4+i);root.rotation.z=.04-i*.045;pieces.add(root);
+      const root=screen(new T.Group(),(terminal?562:991)+85*i,72,4+i);root.rotation.z=.04-i*.045;pieces.add(root);
       shadow(root,80,96);box(root,80,96,4,material('#9c794d'),0,0,0);
       plane(root,79,95,map('back'+stage,()=>backPrint(stage)),0,0,2.1);
     }
     if(state.stage===2)crown(state.outcome==='win');
-    if(state.outcome){
-      for(const dir of [-1,1]){
-        const loose=screen(new T.Group(),640,291,16);pieces.add(loose);
-        thread(loose,[[dir*183,10,1],[dir*142,21,3],[dir*116,2,1],[dir*71,-11,1],[dir*49,4,1]],'#c69a72',1.7);
-        for(let n=-1;n<=1;n++)thread(loose,[[dir*50,4,1],[dir*44,8+n*3,1],[dir*(34+n*2),6+n*8,1]],'#f2ce9e',.8);
-      }
-    }
-    if(state.outcome && hit.cancelled){
-      const x=hit.cancelled==='rival'?847:285;
-      const mark=screen(new T.Group(),x,191,29);pieces.add(mark);
-      for(const direction of [-1,1]){
-        const stroke=box(mark,76,12,4,material('#422736'),0,0,0);stroke.rotation.z=.73*direction;
-        const center=box(mark,70,5.5,4,material('#ee7659'),0,0,4);center.rotation.z=.73*direction;
-      }
-    }
-    if(state.outcome==='loss' && state.stage===1){
-      const crack=screen(new T.Group(),991,173,16);pieces.add(crack);
-      thread(crack,[[0,0,1],[-12,-20,1],[-7,-28,1],[-20,-56,1]],'#5d5550',2.2);
-    }
+    if(terminal)lastStrike(hit,state);
   }
   function tick(now){
     time=now/1000;
@@ -134,7 +165,7 @@ export function createTable(canvas) {
       const distance=1-progress*progress*(3-2*progress);
       side.position.x=(left?1:-1)*562*distance;
       side.position.z=38*Math.sin(Math.PI*progress);
-      side.position.y=cy+(swapping?3:0)+12*pulse+Math.sin(Math.PI*progress)*(left?19:-15);
+      side.position.y=cy+(swapping?19:0)+12*pulse+Math.sin(Math.PI*progress)*(left?19:-15);
       side.rotation.y=pulse*(left?.3:-.3);
       side.rotation.z=swapping?(left?.016:-.016):0;
     }

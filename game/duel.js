@@ -9,33 +9,48 @@ export function previewClash(state, head, body, cut) {
   let deal = Math.max(0, you.atk - rival.def);
   let take = Math.max(0, rival.atk - you.def);
   let cancelled = '';
+  let cancelledDamage = 0;
   if (you.effect === 'QUICK' && rival.effect !== 'QUICK' && deal >= state.foe.hp) {
+    cancelledDamage = take;
     take = 0;
     cancelled = 'rival';
   }
   if (rival.effect === 'QUICK' && you.effect !== 'QUICK' && take >= state.you.hp) {
+    cancelledDamage = deal;
     deal = 0;
     cancelled = 'player';
   }
-  return {move, player, enemy, you, rival, deal, take, cancelled, cut: Boolean(cut && state.cut), intent: state.intent.intent};
+  return {move, player, enemy, you, rival, deal, take, cancelled, cancelledDamage, cut: Boolean(cut && state.cut), intent: state.intent.intent};
 }
 
 export function resolveClash(state, head, body, cut) {
   if (state.outcome) throw new Error('Duel is over');
   const hit = previewClash(state, head, body, cut);
-  state.you.hp = Math.max(0, state.you.hp - hit.take);
-  state.foe.hp = Math.max(0, state.foe.hp - hit.deal);
+  const end = outcomeAfter(state, hit);
+  if (end.outcome === 'loss' && state.cut && !cut) {
+    const before = structuredClone(state);
+    state.missedCutWin = outcomeAfter(before, previewClash(before, head, body, true)).outcome === 'win';
+  }
+  state.you.hp = end.you;
+  state.foe.hp = end.foe;
   if (hit.cut) state.cut = 0;
-  const done = !state.you.hp || !state.foe.hp || state.turn === 9;
+  const done = Boolean(end.outcome);
   finishHand(state.you, hit.move, hit.player, !done);
   finishHand(state.foe, state.intent, hit.enemy, !done);
   state.last = hit;
-  if (done) state.outcome = ['loss', 'draw', 'win'][Math.sign(state.you.hp - state.foe.hp) + 1];
+  if (done) state.outcome = end.outcome;
   else {
     state.turn++;
     state.intent = lockIntent(state);
   }
   return hit;
+}
+
+function outcomeAfter(state, hit) {
+  const you = Math.max(0, state.you.hp - hit.take);
+  const foe = Math.max(0, state.foe.hp - hit.deal);
+  const terminal = !you || !foe || state.turn === 9;
+  return {you, foe, outcome: terminal ? ['loss','draw','win'][Math.sign(you - foe) + 1] : ''};
 }
 
 export function lockIntent(state) {

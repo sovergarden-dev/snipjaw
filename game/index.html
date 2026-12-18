@@ -15,11 +15,11 @@
     <div class="wing left"><small>YOU</small><strong id="hp"></strong><div class="delta"><small>TAKE</small><b id="take"></b></div></div>
     <div class="wing right"><small>INTENT</small><strong id="intent"></strong><em id="replyHint"></em><div class="delta"><small>DEAL</small><b id="deal"></b></div></div>
     <div id="cutBlock"><button id="cut"><small>SWAP HEADS</small><b></b><span></span></button><div id="odds">Next attack 4 or 9 · Even odds</div></div>
-    <div id="leftFoot"></div><div id="rightFoot"></div>
     <div id="handLabel"><b>YOUR HAND</b><span id="stitch"></span></div>
     <small id="keepLabel">KEEP · NEXT TURN</small><div id="emptyKeep">Play a whole card</div>
     <div id="slots"></div>
-    <section id="result" hidden aria-live="polite"><div><small id="stageLabel"></small><h2></h2></div><div><strong id="cause"></strong><b id="score"></b></div><button id="next"></button></section>
+    <section id="recap" hidden aria-live="polite"><strong id="cause"></strong><b id="impact"></b><div id="canceled" hidden><s></s> DMG<br> CANCELED</div><div id="missed" hidden>CUT WOULD WIN</div></section>
+    <section id="result" hidden aria-live="polite"><h2></h2><b id="stageLabel"></b><button id="next"></button></section>
     <dialog id="rules"><small>THE SEAMSTRESS'S HANDBOOK</small><h2>How to duel</h2>
       <p>Pick a head for ATK and a body for DEF. STITCH across two cards and the spare halves stay in your hand. Select the middle seam to play one whole beast.</p>
       <p>CUT swaps the two fighting heads. Preview it freely. CLASH spends the cut once per duel. Damage is ATK minus enemy DEF, down to zero.</p>
