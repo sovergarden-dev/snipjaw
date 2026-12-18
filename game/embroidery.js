@@ -78,7 +78,20 @@ export function drawHead(g, animal) {
 
 export function drawBody(g, animal, suit) {
   const fur=coats[animal];
+  if(['Wolf','Fox','Cat','Lynx','Hound'].includes(animal)){
+    shape(g,'M23 47 Q56 43 49 16 Q70 24 67 49 Q65 65 34 66Z',fur);
+    shape(g,'M49 16 Q60 17 64 33 L58 30 L57 36 L51 30Z',animal==='Fox'?'#fff0cc':'#4c4b50',1.6);
+  }
+  if(animal==='Hare')oval(g,38,50,18,18,'#f0dfc1','#725e52',2);
+  if(animal==='Moth'){
+    shape(g,'M-20 12 Q-82 -14 -63 24 Q-62 45 -40 52 L0 22 L35 49 Q63 52 66 11 Q60 -6 20 9Z','#cc9c62');
+    seam(g,'M-57 10 Q-50 29 -28 31 M26 27 Q45 22 58 8','#795768');
+  }
   shape(g,'M-28 0 L26 0 Q48 9 51 35 Q50 44 38 41 L32 31 L34 64 Q30 77 15 73 L5 66 L-9 69 Q-23 82 -34 69 L-35 36 Q-54 52 -56 36 Q-52 12 -28 0Z',fur);
+  const patch=animal==='Wolf'?'#525962':animal==='Hare'?'#c99982':animal==='Fox'?'#c68358':'#8c8467';
+  shape(g,'M-32 4 Q-22 14 -15 15 L-23 28 L-40 18Z',patch,1.4);
+  seam(g,'M-34 9 L-23 18 L-25 24','#ffdfae');
+  seam(g,'M27 11 L40 20 M-25 64 Q-19 67 -13 64','#645146');
   shape(g,'M-21 8 Q-4 15 15 7 L25 46 Q5 63 -19 48Z',dyes[suit],2);
   seam(g,'M-17 13 Q0 19 12 12 L20 44 Q4 56 -15 45Z');
   seam(g,'M-38 16 Q-31 19 -29 34 M22 58 L26 69','#5a4842');
